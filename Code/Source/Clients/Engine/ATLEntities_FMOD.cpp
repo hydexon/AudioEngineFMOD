@@ -127,7 +127,8 @@ namespace AudioEngineFMOD
         auto it = m_environments.find(env);
         if(it != m_environments.end())
         {
-            if(isSet = AZStd::abs(it->second - amount) > 0.001f)
+            isSet = (AZStd::abs((it->second - amount)) > 0.001f);
+            if(isSet)
             {
                 it->second = amount;
             }

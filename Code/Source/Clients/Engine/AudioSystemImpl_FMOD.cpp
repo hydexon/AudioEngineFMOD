@@ -504,7 +504,6 @@ EAudioRequestStatus AudioSystemImpl_FMOD::SetSwitchState(IATLAudioObjectData *ob
                     }
                     else
                     {
-                        AZ_Info("FMODAudioSystem", "We can't find event description from cache, we have to lookup manually.");
                         FMOD_GUID guid = {0};
                         if(m_studioSystem->lookupID(fmodState->m_targetPath.c_str(), &guid) == FMOD_OK)
                         {
@@ -516,7 +515,8 @@ EAudioRequestStatus AudioSystemImpl_FMOD::SetSwitchState(IATLAudioObjectData *ob
                     }
                     if(desc)
                     {
-                        desc->getParameterDescriptionByName(fmodState->m_name.c_str(), &paramDesc);
+                        FMOD_RESULT res = desc->getParameterDescriptionByName(fmodState->m_name.c_str(), &paramDesc);
+                        AZ_Warning("FMODAudioSystem", res == FMOD_OK, "Unable to find parameter %s: %s", fmodState->m_name.data(), FMOD_ErrorString(res));
                         fmodState->m_paramId = paramDesc.id;
                         fmodState->m_paramIdValid = true;
                         fmodObj->SetSwitch(fmodState);
@@ -608,8 +608,8 @@ EAudioRequestStatus AudioSystemImpl_FMOD::ResetRtpc(IATLAudioObjectData *objectD
     return result;
 }
 
-EAudioRequestStatus AudioSystemImpl_FMOD::RegisterInMemoryFile(SATLAudioFileEntryInfo *audioFileEntry) {
-
+EAudioRequestStatus AudioSystemImpl_FMOD::RegisterInMemoryFile(SATLAudioFileEntryInfo *audioFileEntry)
+{
     EAudioRequestStatus result = EAudioRequestStatus::Success;
     if(audioFileEntry)
     {
@@ -938,9 +938,9 @@ IATLSwitchStateImplData *AudioSystemImpl_FMOD::NewAudioSwitchStateImplData(const
 
     if(fmodState)
     {
-        if(auto multAttr = audioSwitchStateNode->first_attribute(XMLTags::MultAttr))
+        if(auto valueAttr = audioSwitchStateNode->first_attribute(XMLTags::ValueAttr))
         {
-            fmodState->m_value = AZ::StringFunc::ToFloat(multAttr->value());
+            fmodState->m_value = AZ::StringFunc::ToFloat(valueAttr->value());
         }
     }
 
@@ -973,25 +973,10 @@ IATLEnvironmentImplData *AudioSystemImpl_FMOD::NewAudioEnvironmentImplData(const
             {
                 FMOD::Studio::Bus* rBus = nullptr;
                 m_studioSystem->getBusByID(&guid, &rBus);
-                envData = azcreate(ATLEnvironment_FMOD, (nullptr, rBus), Audio::AudioImplAllocator);
+                envData = azcreate(ATLEnvironment_FMOD, (rBus), Audio::AudioImplAllocator);
             }
         }
     }
-    else if(AZ::StringFunc::Equal(tag, XMLTags::SnapshotTag))
-    {
-        if(auto pathAttr = audioEnvironmentNode->first_attribute(XMLTags::PathAttr))
-        {
-            FMOD_GUID guid  = {0};
-            const char* path = pathAttr->value();
-            if(m_studioSystem->lookupID(path, &guid) == FMOD_OK)
-            {
-                FMOD::Studio::EventDescription* snapshotDesc = nullptr;
-                m_studioSystem->getEventByID(&guid, &snapshotDesc);
-                envData = azcreate(ATLEnvironment_FMOD, (snapshotDesc, nullptr), Audio::AudioImplAllocator);
-            }
-        }
-    }
-
     return envData;
 }
 
@@ -1017,12 +1002,13 @@ IATLAudioObjectData *AudioSystemImpl_FMOD::NewAudioObjectData(TAudioObjectID obj
     return azcreate(ATLAudioObject_FMOD, (objectId), Audio::AudioImplAllocator);
 }
 
-void AudioSystemImpl_FMOD::DeleteAudioObjectData(IATLAudioObjectData *oldObjectData) {
-
+void AudioSystemImpl_FMOD::DeleteAudioObjectData(IATLAudioObjectData *oldObjectData)
+{
     azdestroy(oldObjectData, Audio::AudioImplAllocator, ATLAudioObject_FMOD);
 }
 
-IATLListenerData *AudioSystemImpl_FMOD::NewDefaultAudioListenerObjectData(TATLIDType objectId) {
+IATLListenerData *AudioSystemImpl_FMOD::NewDefaultAudioListenerObjectData(TATLIDType objectId)
+{
     return azcreate(ATLListenerData_FMOD, (0), Audio::AudioImplAllocator);
 }
 

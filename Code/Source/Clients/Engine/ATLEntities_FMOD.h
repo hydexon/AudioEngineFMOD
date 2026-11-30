@@ -139,12 +139,9 @@ namespace AudioEngineFMOD
     struct ATLEnvironment_FMOD : public Audio::IATLEnvironmentImplData
     {
         explicit ATLEnvironment_FMOD(
-            FMOD::Studio::EventDescription* evtDesc,
             FMOD::Studio::Bus* bus)
-                : m_description(evtDesc)
-                , m_bus(bus) {}
+                : m_bus(bus) {}
 
-        FMOD::Studio::EventDescription* m_description;
         FMOD::Studio::Bus* m_bus;
     };
 

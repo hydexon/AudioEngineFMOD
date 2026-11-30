@@ -165,8 +165,8 @@ AudioControls::IAudioSystemControl *CAudioSystemEditor_FMOD::CreateControl(const
         newControl->SetParent(parent);
         newControl->SetLocalized(controlDefinition.m_isLocalized);
         m_controls[id] = newControl;
-        m_fmodControlPaths[id] = controlDefinition.m_path;
-        AZ_Assert(m_fmodControlPaths[id].empty() == false, "CreateControl Path is empty!");
+        if(!controlDefinition.m_path.empty())
+            m_fmodControlPaths[id] = controlDefinition.m_path;
         return newControl.get();
     }
 }
@@ -290,19 +290,83 @@ AudioControls::TConnectionPtr CAudioSystemEditor_FMOD::CreateConnectionFromXMLNo
             }
         }
 
+        AZStd::string name;
         auto nameAttr = node->first_attribute(XMLTags::NameAttr);
         if (nameAttr && nameAttr->value()[0] != '\0')
         {
-            auto name = nameAttr->value();
-            control = GetControlByName(name, isLocalized, parentControl);
-
-            if (!control)
+            name = nameAttr->value();
+        }
+        else
+        {
+            if(auto pathAttr = node->first_attribute(XMLTags::PathAttr))
             {
-                control = CreateControl(SControlDef(name, type, isLocalized, parentControl));
-                if (control)
+                AZStd::string_view path = pathAttr->value();
+                auto pos = path.find_last_of('/');
+                if(pos != decltype(path)::npos)
+                {
+                    name = path.substr(pos+1);
+                }
+            }
+        }
+
+        control = GetControlByName(name, isLocalized, parentControl);
+
+        if (!control)
+        {
+            control = CreateControl(SControlDef(name, type, isLocalized, parentControl));
+            if (control)
+            {
+                control->SetPlaceholder(true);
+            }
+        }
+
+    }
+    else if (type == eFMOD_EVENT_PARAMETER || type == eFMOD_SNAPSHOT_PARAMETER) //TODO: I really wish there's a better way to avoid duplicate code.
+    {
+        TImplControlType targetType = (type == eFMOD_EVENT_PARAMETER) ? eFMOD_EVENT : eFMOD_SNAPSHOT;
+        AZStd::string paramName;
+
+        if(auto nameAttr = node->first_node(XMLTags::NameAttr))
+        {
+            paramName = nameAttr->name();
+        }
+
+        if(auto targetAttr = node->first_attribute(XMLTags::TargetAttr))
+        {
+            AZStd::string targetPath = targetAttr->value();
+            auto targetControl = GetControlByPath(targetPath, targetType);
+            if(!targetControl || targetControl->GetType() != targetType)
+            {
+                AZStd::string targetName = "";
+                AZStd::string parentPath = targetPath;
+                auto pos = targetPath.find_last_of("/");
+                if (pos != decltype(targetPath)::npos)
+                {
+                    targetName = targetPath.substr(pos + 1);
+                    parentPath = (pos == 0) ? "/" : targetName.substr(0, pos);
+                }
+                targetControl = CreateControl(SControlDef(targetName.c_str(), targetType, false, CreatePlaceholderFolderPath(parentPath, targetType), targetPath));
+                if(targetControl)
+                {
+                    targetControl->SetPlaceholder(true);
+                }
+            }
+
+            AZStd::string paramPath;
+            if(auto pathAttr = node->first_attribute(XMLTags::PathAttr))
+            {
+                paramPath = pathAttr->value();
+            }
+
+            control = GetControl(Audio::AudioStringToID<CID>(paramPath.c_str()));
+            if(!control)
+            {
+                control = CreateControl(SControlDef(paramName, type, false, targetControl, paramPath));
+                if(control)
                 {
                     control->SetPlaceholder(true);
                 }
+
             }
         }
     }
