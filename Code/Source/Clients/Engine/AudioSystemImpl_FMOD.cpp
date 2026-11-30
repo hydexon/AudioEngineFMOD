@@ -17,7 +17,7 @@ using namespace Audio;
 
 namespace AudioEngineFMOD
 {
-    FMOD_RESULT F_CALL FMODEventCallback(FMOD_STUDIO_EVENT_CALLBACK_TYPE type, FMOD_STUDIO_EVENTINSTANCE* event, void* params)
+    FMOD_RESULT F_CALL FMODEventCallback([[maybe_unused]]FMOD_STUDIO_EVENT_CALLBACK_TYPE type, FMOD_STUDIO_EVENTINSTANCE* event, [[maybe_unused]] void* params)
     {
         FMOD::Studio::EventInstance* eventInst = reinterpret_cast<FMOD::Studio::EventInstance*>(event);
         if (eventInst)
@@ -292,7 +292,7 @@ EAudioRequestStatus AudioSystemImpl_FMOD::UnprepareTriggerAsync([[maybe_unused]]
     return EAudioRequestStatus::Success;
 }
 
-EAudioRequestStatus AudioSystemImpl_FMOD::ActivateTrigger(IATLAudioObjectData *objectData, const IATLTriggerImplData *triggerData, IATLEventData *eventData, const SATLSourceData *sourceData)
+EAudioRequestStatus AudioSystemImpl_FMOD::ActivateTrigger(IATLAudioObjectData *objectData, const IATLTriggerImplData *triggerData, IATLEventData *eventData, [[maybe_unused]]const SATLSourceData *sourceData)
 {
     auto result = EAudioRequestStatus::Failure;
     auto obj = static_cast<ATLAudioObject_FMOD*>(objectData);
