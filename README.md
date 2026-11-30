@@ -4,7 +4,7 @@
 
 # FMOD Studio for O3DE AudioSystem.
 
-**WARNING:** This gem is tested against latest `development` branch of O3DE, so stable versions of O3DE are untested, unless this [o3de/PR#19976](https://github.com/o3de/o3de/pull/19976) made intto the stable branches.
+**WARNING:** This gem is tested against latest `development` branch of O3DE, so stable versions of O3DE are untested, unless this [o3de/PR#19976](https://github.com/o3de/o3de/pull/19976) made into the stable branches.
 
 This gem provides a AudioSystem implementation for O3DE using FMOD Studio, this gem also aims to be simpler in their asset pipelines
 for soundbanks and individual audio streaming files, removing the need to generate settings, special dependency files generated through
