@@ -2,11 +2,11 @@
   <img src="fmod_logo.png">
 </div>
 
-**WARNING**: This Gem is due for a rewrite, we don't recommend using this gem just now.
-
 # FMOD Studio for O3DE AudioSystem.
 
-This gem provides a _(non-functional)_ AudioSystem implementation for O3DE using FMOD Studio, this gem also aims to be simpler in their asset pipelines
+**WARNING:** This gem is tested against latest `development` branch of O3DE, so stable versions of O3DE are untested, unless this [o3de/PR#19976](https://github.com/o3de/o3de/pull/19976) made intto the stable branches.
+
+This gem provides a AudioSystem implementation for O3DE using FMOD Studio, this gem also aims to be simpler in their asset pipelines
 for soundbanks and individual audio streaming files, removing the need to generate settings, special dependency files generated through
 scripts separatedly, as well to be fully multiplatform in both runtime and authoring.
 
@@ -28,3 +28,13 @@ Copy the script in the following locations according your platform:
 * **Mac**: `~/Library/Preferences/FMOD Studio/Scripts`
 * **Linux**: `~/.config/fmod-studio/Scripts`
 
+## Roadmap
+
+* Support for AudioSources (i.e File/Network Streaming, Microphone Input, etc.)
+* *Nice to have*: Using enumeration labels for Switch States when available.
+* Localization (Might need some external tools/scripts)
+* SteamAudio Support.
+
+**Sound Engineer/Programmer feedback welcome!**
+
+This Gem is in early beta stage, already implemented and tested most of the features shown and basic tested with the FMOD's Example Project and implemented most features from O3DE Audio System gem, there might be wonky bugs or something i forget to implement, so i'll appreciate any feedback to improve it as i can!.
