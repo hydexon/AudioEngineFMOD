@@ -1,18 +1,36 @@
 
+function getFileFromProjectDirectory(filename) {
+    var outputPath = studio.project.filePath;
+    var projectName = outputPath.substr(outputPath.lastIndexOf("/") + 1, outputPath.length);
+    projectName =  projectName.substring(0, projectName.lastIndexOf('.'));
+    outputPath  = outputPath.substr(0, outputPath.lastIndexOf("/") + 1) + filename;
+
+    return outputPath;
+}
+
 studio.menu.addMenuItem({
     name: "O3DE FMOD AudioSystem\\Generate FMOD Project Info",
     execute: () => {
-        var outputPath = studio.project.filePath;
-        var projectName = outputPath.substr(outputPath.lastIndexOf("/") + 1, outputPath.length);
-        projectName =  projectName.substring(0, projectName.lastIndexOf('.'));
-        outputPath  = outputPath.substr(0, outputPath.lastIndexOf("/") + 1) + 'FMODProjectInfo.json';
-        if(exportFmodProjectData(outputPath))
-        {
+        var outputPath = getFileFromProjectDirectory('FMODProjectInfo.json');
+        console.log(outputPath);
+        if(exportFmodProjectData(outputPath)) {
             alert("JSON file successfully created at, please copy it to your O3DE project's Assets/Audio/FMOD/ directory:\n\n{0}".format(outputPath));
         }
-        else
-        {
-            alert("Failed to open file {0}\n\nCheck the file is not read-only.".format(outFilePath));
+        else {
+            alert("Failed to open file {0}\n\nCheck the file is not read-only.".format(outputPath));
+        }
+    }
+});
+
+studio.menu.addMenuItem({
+    name: "O3DE FMOD AudioSystem\\Generate FMOD Project Locale Info",
+    execute: () => {
+        var outputPath = getFileFromProjectDirectory('FMODProjectLocaleInfo.json');
+        if(generateLocaleInfo(outputPath)) {
+            alert("Locale info generated successfully at: '{0}' you must use the tool to move the soundbanks in correct language folders!".format(outputPath));
+        }
+        else {
+            alert("Failed to open file {0}\n\nCheck the file is not read-only.".format(outputPath));
         }
     }
 });
@@ -27,11 +45,11 @@ studio.project.buildEndedConnect( success => {
     if (path.endsWith("/")) path = path.substring(0,path.length-1)
         const lastSlashPosition = path.lastIndexOf("/");
 
-    var outputInfoPath = path.substring(0,lastSlashPosition);
-    outputInfoPath += "/" + "FMODProjectInfo.json";
+    var outputBasePath = path.substring(0,lastSlashPosition);
+    outputBasePath += "/";
+    var outputInfoPath = outputBasePath + "FMODProjectInfo.json";
 
-    if(!exportFmodProjectData(outputInfoPath))
-    {
+    if(!exportFmodProjectData(outputInfoPath)) {
         console.log("Failure creating O3DE Project Info in the postbuild event");
     }
 });
@@ -173,4 +191,23 @@ function exportFmodProjectData(outFilePath) {
     console.log("JSON file successfully created at: " + outFilePath);
     return true;
 
+}
+
+
+function generateLocaleInfo(outPath) {
+    var locales = studio.project.workspace.locales.map( locale => ({
+        name: locale.name,
+        code: locale.localeCode
+    }));
+
+    var jsonFile = studio.system.getFile(outPath);
+    if(!jsonFile.open(studio.system.openMode.WriteOnly)) {
+        console.log("Failed to open file {0}.".format(outPath));
+        return false;
+    }
+
+    jsonFile.writeText(JSON.stringify(locales));
+    jsonFile.close();
+
+    return true;
 }
