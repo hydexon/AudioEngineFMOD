@@ -30,9 +30,9 @@ Copy the script in the following locations according your platform:
 
 ## Roadmap
 
-* Support for AudioSources (i.e File/Network Streaming, Microphone Input, etc.)
+* Support for AudioSources (i.e File/Network Streaming, Microphone Input, etc through FMOD's Programmer Instruments)
 * *Nice to have*: Using enumeration labels for Switch States when available.
-* Localization (Might need some external tools/scripts)
+* ~Localization (Might need some external tools/scripts)~
 * SteamAudio Support.
 
 **Sound Engineer/Programmer feedback welcome!**

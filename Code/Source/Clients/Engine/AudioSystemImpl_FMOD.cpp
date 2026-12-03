@@ -1046,6 +1046,7 @@ void AudioSystemImpl_FMOD::SetLanguage(const char *language) {
         return;
     }
 
+    bool ok = false;
     if(auto fmodLocale = AZ::Interface<IFMODLocale>::Get())
     {
         const char* currentLang = fmodLocale->GetCurrentLanguage();
@@ -1053,21 +1054,23 @@ void AudioSystemImpl_FMOD::SetLanguage(const char *language) {
         {
             return;
         }
+
         if(fmodLocale->SetCurrentLanguage(language))
         {
-            auto code = fmodLocale->GetCurrentCode();
-            AZStd::string languageSubFolder(code);
-            languageSubFolder += "/";
+            if(auto code = fmodLocale->GetCurrentCode())
+            {
+                AZStd::string languageSubFolder(code);
+                languageSubFolder += "/";
 
-            m_localizedFMODBankPath = m_fmodBankPath;
-            m_localizedFMODBankPath.append(languageSubFolder);
+                m_localizedFMODBankPath = m_fmodBankPath;
+                m_localizedFMODBankPath.append(languageSubFolder);
 
-            AZ_Info("FMODAudioSystem", "Switched to new language %s[%s]: %s", language, code, m_localizedFMODBankPath.c_str());
+                AZ_Trace("FMODAudioSystem", "Switched to new language %s[%s]: %s", language, code, m_localizedFMODBankPath.c_str());
+                ok = true;
+            }
         }
-        else
-        {
-            AZ_Warning("FMODAudioSystem", false, "Failed to change language to: %s", language);
-        }
+
+        AZ_Warning("FMODAudioSystem", ok, "Failed to change language to: %s", language);
     }
 }
 
