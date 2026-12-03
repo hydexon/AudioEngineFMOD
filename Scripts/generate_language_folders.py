@@ -10,7 +10,7 @@ parser = argparse.ArgumentParser(description = "FMOD Studio Language Folder Orga
 parser.add_argument("-b", "--banksdir", type=str, help="Root folder of the banks where FMOD Studio built it (i.e MyProject/Assets/FMOD/Banks)")
 parser.add_argument("-l", "--localeinfo", type=str, help="File that contains the exported FMOD Audio Tables in JSON format")
 parser.add_argument("--default-lang", type=str, default="", help="Set Language from code as default, not the first one")
-parser.add_argument("--platforms", type=str, nargs='+', default=["Desktop", "Mobile"], help="FMOD Platforms subfolders, default are 'Desktop, Mobile'")
+parser.add_argument("--platforms", type=str, nargs='+', default=["Desktop", "Mobile"], help="space-separated FMOD Platform subfolders, default are 'Desktop Mobile'")
 args = parser.parse_args()
 
 provided_args = sum(bool(val) for val in vars(args).values())
@@ -70,19 +70,13 @@ for platform in bankPlatformDirs:
 rootPath = Path(args.banksdir)
 rootPath = rootPath.parent
 
-iniPath = rootPath / "Languages.ini"
-print(iniPath)
-
-config = configparser.ConfigParser();
-config.optionxform = str;
-
-config["options"] = {
-    "default": defaultLang["name"]
+jsonPath = rootPath / "Languages.json"
+rootObject = {
+    "default": defaultLang["name"],
+    "languages": localesTable
 }
 
-config.add_section("languages")
-for locale in localesTable:
-    config["languages"][locale["name"]] = locale["code"]
+with open(jsonPath, "w") as outf:
+    json.dump(rootObject, outf, indent=4)
 
-with open(iniPath, "w") as ini:
-    config.write(ini)
+print(f"Languages file written at {jsonPath}")

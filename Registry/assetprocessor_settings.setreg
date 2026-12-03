@@ -29,6 +29,11 @@
                     "pattern": "(.*libs\\\\/gameaudio\\\\/fmod\\\\/).*\\.xml",
                     "params": "copy",
                     "productAssetType": "{D59B6A2E-1BC0-488C-959B-CF27E784D1D7}"
+                },
+                "RC FMOD Copy Languages Json": {
+                    "pattern": ".*Assets\\\\/Audio\\\\/FMOD\\\\/Languages\\\\.json",
+                    "params": "copy",
+                    "productAssetType": "{EDAE0EA0-C5A9-4405-A80A-09BC8523A112}"
                 }
             }
         }
