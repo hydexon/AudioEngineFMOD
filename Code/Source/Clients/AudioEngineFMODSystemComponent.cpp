@@ -2,17 +2,18 @@
 #include "AudioEngineFMODSystemComponent.h"
 
 #include <AudioEngineFMOD/AudioEngineFMODTypeIds.h>
-
+#include <AudioEngineFMOD/FMODLocaleInterface.h>
 #include <AzCore/Serialization/SerializeContext.h>
 
 #include <AudioAllocators.h>
 #include <IAudioSystem.h>
 
 #include "Engine/AudioSystemImpl_FMOD.h"
-//#include "Engine/ConfigFMOD.h"
 
 #include <AzCore/Settings/SettingsRegistryMergeUtils.h>
 #include <AzFramework/Platform/PlatformDefaults.h>
+#include <AzCore/Console/IConsole.h>
+#include "Clients/Engine/FMODLocale.h"
 
 namespace AudioEngineFMOD
 {
@@ -65,8 +66,17 @@ namespace AudioEngineFMOD
                     AZ::SettingsRegistryMergeUtils::BootstrapSettingsRootKey, "assets");
             }
         }
-
+        m_fmodLocale = AZStd::make_unique<AudioEngineFMOD::CFMODLocale>();
         AZ_Info("FMODAudioSystem", "AudioEngineFMOD AssetPlatform: %s", assetPlatform.c_str());
+        if(auto fmodLocale = AZ::Interface<IFMODLocale>::Get())
+        {
+            fmodLocale->LoadLanguagesFile();
+            if (auto* console = AZ::Interface<AZ::IConsole>::Get())
+            {
+                console->PerformCommand("g_languageAudio", { fmodLocale->GetCurrentLanguage() });
+            }
+        }
+
         m_engineFMOD = AZStd::make_unique<AudioSystemImpl_FMOD>(assetPlatform.c_str());
         if(m_engineFMOD)
         {

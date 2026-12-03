@@ -18,4 +18,6 @@ set(FILES
     Source/Clients/Engine/Common_FMOD.cpp
     Source/Clients/Engine/ConfigFMOD.cpp
     Source/Clients/Engine/ConfigFMOD.h
+    Source/Clients/Engine/FMODLocale.cpp
+    Source/Clients/Engine/FMODLocale.h
 )

@@ -7,6 +7,7 @@
 #include <IAudioSystem.h>
 #include <IAudioSystemImplementation.h>
 #include <AzCore/std/smart_ptr/unique_ptr.h>
+#include "AudioEngineFMOD/FMODLocaleInterface.h"
 
 namespace AudioEngineFMOD
 {
@@ -45,6 +46,7 @@ namespace AudioEngineFMOD
         ////////////////////////////////////////////////////////////////////////
     private:
         AZStd::unique_ptr<Audio::AudioSystemImplementation> m_engineFMOD;
+        AZStd::unique_ptr<IFMODLocale> m_fmodLocale;
     };
 
 } // namespace AudioEngineFMOD

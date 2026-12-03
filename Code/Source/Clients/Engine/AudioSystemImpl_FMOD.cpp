@@ -7,6 +7,7 @@
 #include "IAudioSystem.h"
 #include "fmod_errors.h"
 
+#include <AudioEngineFMOD/FMODLocaleInterface.h>
 #include <AzCore/IO/FileIO.h>
 #include <ATLEntityData.h>
 #include <AzCore/Debug/Profiler.h>
@@ -1045,11 +1046,29 @@ void AudioSystemImpl_FMOD::SetLanguage(const char *language) {
         return;
     }
 
-    AZStd::string languageSubFolder(language);
-    languageSubFolder += "/";
+    if(auto fmodLocale = AZ::Interface<IFMODLocale>::Get())
+    {
+        const char* currentLang = fmodLocale->GetCurrentLanguage();
+        if(AZ::StringFunc::Equal(language, currentLang))
+        {
+            return;
+        }
+        if(fmodLocale->SetCurrentLanguage(language))
+        {
+            auto code = fmodLocale->GetCurrentCode();
+            AZStd::string languageSubFolder(code);
+            languageSubFolder += "/";
 
-    m_localizedFMODBankPath = m_fmodBankPath;
-    m_localizedFMODBankPath.append(languageSubFolder);
+            m_localizedFMODBankPath = m_fmodBankPath;
+            m_localizedFMODBankPath.append(languageSubFolder);
+
+            AZ_Info("FMODAudioSystem", "Switched to new language %s[%s]: %s", language, code, m_localizedFMODBankPath.c_str());
+        }
+        else
+        {
+            AZ_Warning("FMODAudioSystem", false, "Failed to change language to: %s", language);
+        }
+    }
 }
 
 const char * const AudioSystemImpl_FMOD::GetImplSubPath() const {
